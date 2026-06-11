@@ -9,6 +9,10 @@ import java.awt.Container;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 /**
  *
  * @author DELL
@@ -27,16 +31,16 @@ public class FrmLogInSignInNewPage extends javax.swing.JFrame {
     public boolean validateMyPanels(JPanel[] panels) {
     
     for (JPanel panel : panels) {
-        for (Component c : panel.getComponents()) {
-            if (c instanceof JTextField) {
-                JTextField txt = (JTextField) c;
-                if (txt.isEditable() && txt.getText().trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "All Fields Must Be Filled!!");
-                    txt.requestFocus(); 
-                    return false; 
-                }
-            }
-        }
+    for (Component c : panel.getComponents()) {
+    if (c instanceof JTextField) {
+        JTextField txt = (JTextField) c;
+        if (txt.isEditable() && txt.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(this, "All Fields Must Be Filled!!");
+        txt.requestFocus(); 
+        return false; 
+    }
+    }
+    }
     }
     return true; 
 }
@@ -382,6 +386,7 @@ public class FrmLogInSignInNewPage extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
+
         JPanel[] myPanles = {pnlSignInInfo};
     if (!validateMyPanels(myPanles)) {
         return;
@@ -390,10 +395,26 @@ public class FrmLogInSignInNewPage extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, "The Email Must Contain (@)");
         return;
     }
+    try {
+        FileWriter fw = new FileWriter("users.txt", true);
+        String name = txtYourName.getText();
+        String email = txtEmailSign.getText();
+        String password = new String(txtPassowrdSign.getPassword());
+        String role = cboxUserType.getSelectedItem().toString();
+        fw.append(name + "," + email + "," + password + "," + role + "\n");
+        fw.close();
+        JOptionPane.showMessageDialog(this, "Successfully Registered!");
+    } catch (IOException e) {
+        JOptionPane.showMessageDialog(this, "Error saving data!");
+    }
+
     JOptionPane.showMessageDialog(this, "Successfully");
     FrmCustomerHomePage home = new FrmCustomerHomePage();
     home.setVisible(true);
     this.dispose();
+
+
+
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
@@ -406,10 +427,32 @@ public class FrmLogInSignInNewPage extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "The Email Must Contain (@)!");
             return;
         }
-        JOptionPane.showMessageDialog(this, "Successfully");
-        FrmCustomerHomePage home = new FrmCustomerHomePage();
-        home.setVisible(true);
-        this.dispose();
+        try {
+        String email = txtEmailAddress.getText();
+        String password = new String(txtPasswordLogIn.getPassword());
+        BufferedReader br = new BufferedReader(new FileReader("users.txt"));
+        String line;
+        boolean found = false;
+        while ((line = br.readLine()) != null) {
+            String[] data = line.split(",");
+            if (data[1].equals(email) && data[2].equals(password)) {
+            found = true;
+            break;
+            }
+        }
+        br.close();
+        if (found) {
+            JOptionPane.showMessageDialog(this, "Welcome!");
+            FrmCustomerHomePage home = new FrmCustomerHomePage();
+            home.setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Invalid Email or Password!");
+        }
+        } catch (IOException e) {
+        JOptionPane.showMessageDialog(this, "No users registered yet!");
+        }
+   
 
     }//GEN-LAST:event_jButton1ActionPerformed
 
